@@ -16,10 +16,13 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.geometry.Pos;
+import javafx.scene.image.Image;
 
 
 public class Main extends Application {
@@ -32,7 +35,7 @@ public class Main extends Application {
 	private ComboBox<String> semesterBox = new ComboBox<>();
 	private DatePicker datePicker = new DatePicker();
 	private TableView<Registration> tableView = new TableView<>();
-	private Label statusLabel = new Label("");
+	private Label statusLabel = new Label("Ready");
 	private RegistrationController controller;
 	
 	@Override
@@ -42,13 +45,19 @@ public class Main extends Application {
                 courseNameField, semesterBox, datePicker, tableView, statusLabel);
 		//BorderPane
 		BorderPane root = new BorderPane();
-		root.setPadding(new Insets(15));
+		root.setStyle("-fx-background-color: #F4F6F9; ");
 		
 		//Top
+		ImageView logoView = new ImageView(new Image("file:logo.png"));
+		logoView.setFitHeight(40);
+		logoView.setPreserveRatio(true);
 		Label titleLabel = new Label("Student Course Registration System");
-		titleLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
-		BorderPane.setMargin(titleLabel, new Insets(0,0,15,0));
-		root.setTop(titleLabel);
+		titleLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: white;");
+		HBox header = new HBox(12, logoView, titleLabel);
+		header.setAlignment(Pos.CENTER_LEFT);
+		header.setPadding(new Insets(15,20,15,20));
+		header.setStyle("-fx-background-color: #163F76;");
+		root.setTop(header);
 		
 		//Left
 		VBox formBox = createForm();
@@ -60,10 +69,16 @@ public class Main extends Application {
 		root.setCenter(tableView);
 		
 		//Bottom
-		BorderPane.setMargin(statusLabel, new Insets(12,0,0,0));
-		root.setBottom(statusLabel);
 		
-		Scene scene = new Scene(root, 1000, 500);
+		statusLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #333333;");
+
+		HBox statusBar = new HBox(statusLabel);
+		statusBar.setPadding(new Insets(10, 16, 10, 16));
+		statusBar.setStyle("-fx-background-color: #EEF2F7; -fx-border-color: #D1D9E6; -fx-border-width: 1 0 0 0;");
+		root.setBottom(statusBar);
+		
+		
+		Scene scene = new Scene(root, 1050, 500);
 		primaryStage.setTitle("Student Course Registration System");
 		primaryStage.setScene(scene);
 		primaryStage.show();
@@ -104,10 +119,17 @@ public class Main extends Application {
 		Button viewBtn = new Button("View Registrations");
 		viewBtn.setOnAction(e -> controller.handleViewRegistration());
 		
+		registerBtn.setStyle("-fx-background-color: #217A2B; -fx-text-fill: white; -fx-font-weight: bold;");
+		viewBtn.setStyle("-fx-background-color: #1A62B8; -fx-text-fill: white; -fx-font-weight: bold;");
+		
 		HBox buttonBox = new HBox(10, registerBtn, viewBtn);
 		
-		VBox formContainer = new VBox(15, grid, buttonBox);
-		return formContainer;
+	
+		VBox formBox = new VBox(15, grid, buttonBox);
+		formBox.setPadding(new Insets(15));
+		formBox.setStyle("-fx-background-color: white; -fx-border-color: #D1D9E6; -fx-border-radius: 6; -fx-background-radius: 6;");
+		return formBox;
+	
 	}
 	
 	private void setupTable() {
@@ -127,12 +149,13 @@ public class Main extends Application {
 		courseNameCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCourseName()));
 		
 		TableColumn<Registration, String> semesterCol = new TableColumn<>("Semester");
-		semesterCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getStudentname()));
+		semesterCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getSemester()));
 		
 		TableColumn<Registration, LocalDate> dateCol = new TableColumn<>("Registration Date");
 		dateCol.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().getRegistrationDate()));
 		
 		tableView.getColumns().addAll(List.of(idCol, studentIdCol, studentNameCol,courseCodeCol, courseNameCol, semesterCol, dateCol));
+		tableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 		
 		
 	}
